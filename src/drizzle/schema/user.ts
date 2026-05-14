@@ -1,0 +1,25 @@
+import { pgTable, text, pgEnum, timestamp } from "drizzle-orm/pg-core"
+import { createdAt, id, updatedAt } from "../schemaHelpers"
+import { relations } from "drizzle-orm"
+import { UserCourseAccessTable } from "./userCourseAccess"
+
+export const userRoles = ["user", "admin"] as const
+export type UserRole = (typeof userRoles)[number]
+export const userRoleEnum = pgEnum('user_role', userRoles)
+
+export const UserTable = pgTable('users', {
+    id, 
+    clerkuserId:text().notNull().unique(),
+    email:text().notNull(),
+    name:text().notNull(),
+    role:userRoleEnum().notNull().default('user'),
+    imageUrl:text(),
+    deletedAt: timestamp({withTimezone: true}),
+    createdAt,
+    updatedAt,
+})
+
+export const UserRelations = relations(UserTable, ({many}) => 
+({userCourseAccesses : many(UserCourseAccessTable)}
+)
+)
